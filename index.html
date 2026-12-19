@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PZioPaceMan</title>
+<meta name="description" content="Advanced PaceMan stats for Minecraft RSG speedruns: extended leaderboards, PZioCoach split-by-split diagnosis and Versus head-to-head fights.">
+<meta property="og:site_name" content="PZioPaceMan">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pzio.github.io/">
+<meta property="og:title" content="PZioPaceMan · advanced PaceMan stats for RSG">
+<meta property="og:description" content="Extended leaderboards, PZioCoach split-by-split diagnosis compared with players of your level, and Versus head-to-head fights.">
+<meta property="og:image" content="https://pzio.github.io/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pzio.github.io/og.png?v=2">
+<meta name="theme-color" content="#ff6a3d">
+<link rel="stylesheet" href="style.css?v=20261219093918">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">PZio<span>PaceMan</span></div>
+    <nav class="nav" id="nav">
+      <button data-v="coach" class="coachbtn">PZioCoach</button>
+      <button data-v="versus" class="coachbtn vsbtn">Versus</button>
+      <button data-v="site">Leaderboards</button>
+      <button data-v="ext">Extended</button>
+      <button data-v="lab">Lab</button>
+      <button data-v="dash">Dashboards</button>
+      <button data-v="data">Data</button>
+      <button data-v="contact">Contact</button>
+    </nav>
+    <span class="credit">Inspired by <a href="https://graaph.run" target="_blank" rel="noopener">grAAph</a> by Blyde</span>
+    <div class="spacer"></div>
+    <label class="ctl">My name <input type="text" id="me" placeholder="(highlighted)" size="12"></label>
+    <span class="pill" id="dbpill" title="Local database status"><span class="dot"></span><span id="dbtext">Database…</span></span>
+  </div>
+</header>
+
+<main>
+  <!-- ===== Leaderboards (site view) ===== -->
+  <section id="v-site" class="hidden">
+    <div class="toolbar">
+      <div class="seg daysSeg">
+        <button data-d="1">24 hours</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="9999">Lifetime</button>
+      </div>
+      <label class="ctl">Second table
+        <select id="secondType">
+          <option value="average">Average</option>
+          <option value="fastest">Fastest</option>
+          <option value="conversion">Conversion</option>
+        </select>
+      </label>
+      <label class="ctl"><input type="checkbox" id="samples"> Show sample sizes</label>
+      <span class="hint">Scroll inside a table to see the rest of the ranking (11th, 12th…).</span>
+      <span class="hint webonly">Computed from PaceMan run data, updated hourly.</span>
+      <div class="spacer"></div>
+      <label class="ctl"><input type="checkbox" class="autoRefresh"> Auto 2 min</label>
+      <button class="btn refreshBtn">↻ Refresh</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ===== Extended leaderboards ===== -->
+  <section id="v-ext" class="hidden">
+    <div class="toolbar">
+      <div class="seg daysSeg">
+        <button data-d="1">24 hours</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="9999">Lifetime</button>
+      </div>
+      <div class="spacer"></div>
+      <label class="ctl"><input type="checkbox" class="autoRefresh"> Auto 2 min</label>
+      <button class="btn refreshBtn">↻ Refresh</button>
+    </div>
+    <div class="toolbar">
+      <label class="ctl">Category <select id="xCat"></select></label>
+      <label class="ctl">Type
+        <select id="xType">
+          <option value="qty">Count (Qty)</option>
+          <option value="average">Average</option>
+          <option value="fastest">Fastest</option>
+          <option value="conversion">Conversion</option>
+        </select>
+      </label>
+      <label class="ctl">Show
+        <select id="xStep"><option>50</option><option selected>100</option><option>250</option><option>500</option></select> at a time
+      </label>
+      <label class="ctl"><input type="checkbox" id="xAuto" checked> Load more on scroll</label>
+      <div class="spacer"></div>
+      <label class="ctl">Find <input type="text" id="xFind" placeholder="player" size="14"></label>
+      <button class="btn" id="xFindBtn">Go</button>
+    </div>
+    <div class="xwrap">
+      <table class="lbt">
+        <thead><tr><th class="r" style="width:60px">#</th><th>Player</th><th class="r" id="xValHead">Value</th><th class="r" id="xNHead">Runs</th></tr></thead>
+        <tbody id="xBody"></tbody>
+      </table>
+      <div class="xfoot" id="xFoot"></div>
+      <div id="xSentinel" style="height:1px"></div>
+    </div>
+  </section>
+
+  <!-- ===== Lab ===== -->
+  <section id="v-lab" class="hidden">
+    <div class="titlebar">
+      <input type="text" id="labTitle" placeholder="Untitled analysis">
+      <div class="menu" id="presetMenu">
+        <button class="btn">Examples ▾</button>
+        <div class="pop hidden"></div>
+      </div>
+      <button class="btn" id="labCopy" title="Copy this analysis as text">Copy definition</button>
+      <button class="btn" id="labPaste" title="Load an analysis from text">Paste definition</button>
+      <button class="btn" id="labReset">New</button>
+      <button class="btn primary" id="labSave">Save to dashboard</button>
+    </div>
+    <div class="lab">
+      <div class="builder" id="builder"></div>
+      <div class="results" id="results"></div>
+    </div>
+  </section>
+
+  <!-- ===== Dashboards ===== -->
+  <section id="v-dash" class="hidden">
+    <div class="dlist" id="dlist"></div>
+    <div class="dgrid" id="dgrid"></div>
+  </section>
+
+  <!-- ===== Coach ===== -->
+  <section id="v-coach" class="hidden">
+    <div id="coachw"></div>
+  </section>
+
+  <!-- ===== Versus ===== -->
+  <section id="v-versus" class="hidden">
+    <div id="versusw"></div>
+  </section>
+
+  <!-- ===== Data ===== -->
+  <section id="v-data" class="hidden">
+    <div class="dataw" id="dataw"></div>
+  </section>
+
+  <!-- ===== Contact ===== -->
+  <section id="v-contact" class="hidden">
+    <div class="contactw">
+      <h2>Project by <span class="accent">PZio</span></h2>
+      <p>You can reach me on Discord for feedback or issues at
+        <button class="discordtag" id="discordtag" title="Copy the Discord username">@pzio</button></p>
+      <p>You can also join my Discord server:
+        <a class="discordjoin" href="https://discord.gg/7sPBJFyr" target="_blank" rel="noopener">discord.gg/7sPBJFyr</a></p>
+      <p class="disclaimer">PZioPaceMan is an unofficial fan project. It is not affiliated with or endorsed by
+        <a href="https://paceman.gg" target="_blank" rel="noopener">PaceMan</a>, Mojang or Microsoft.
+        Run data comes from PaceMan's public API; thanks to its creators for making it available.
+        Minecraft is a trademark of Mojang.</p>
+    </div>
+  </section>
+</main>
+
+<!-- anonymous visit counts (GoatCounter: no cookies, no personal data); views are counted by PZ.track -->
+<script data-goatcounter="https://pziopaceman.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js" id="gcjs"></script>
+<script src="common.js?v=20261219093918"></script>
+<script src="mode.js?v=20261219093918"></script>
+<script src="charts.js?v=20261219093918"></script>
+<script src="leaderboards.js?v=20261219093918"></script>
+<script src="lab.js?v=20261219093918"></script>
+<script src="dashboards.js?v=20261219093918"></script>
+<script src="data.js?v=20261219093918"></script>
+<script src="skincolor.js?v=20261219093918"></script>
+<script src="fx.js?v=20261219093918"></script>
+<script src="share.js?v=20261219093918"></script>
+<script src="coach.js?v=20261219093918"></script>
+<script src="versus.js?v=20261219093918"></script>
+<script src="app.js?v=20261219093918"></script>
+</body>
+</html>
